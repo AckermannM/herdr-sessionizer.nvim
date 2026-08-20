@@ -20,18 +20,16 @@ which did nothing when Neovim wasn't already inside tmux.
 ```lua
 {
   "AckermannM/herdr-sessionizer.nvim",
-  lazy = false,
+  event = "VeryLazy",
   opts = {},
-  keys = {
-    { "<C-f>", function() require("herdr-sessionizer").open() end, desc = "Open herdr-sessionizer" },
-  },
 }
 ```
 
-> [!NOTE]
-> LazyVim binds `<C-f>` by default. Its own keymaps.lua load (`VeryLazy`) can clobber a `keys`-based
-> lazy-load stub depending on load order. If you hit that, delete the default first and bind
-> `require("herdr-sessionizer").open()` directly in your own `keymaps.lua` instead of via `keys`:
+> [!IMPORTANT]
+> LazyVim binds `<C-f>` by default. Don't bind your own key via this plugin's `keys` spec or its
+> `config` function - neither is guaranteed to run after LazyVim sets that default (confirmed in
+> practice: it's a race, and the default wins as often as not). The one place LazyVim *guarantees*
+> runs after its own defaults are set is your own `lua/config/keymaps.lua`. Bind it there instead:
 >
 > ```lua
 > vim.keymap.del({ "n", "v", "i" }, "<C-f>")
